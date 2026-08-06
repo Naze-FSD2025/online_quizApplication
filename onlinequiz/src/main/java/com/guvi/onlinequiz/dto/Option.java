@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @AllArgsConstructor
-public class OptionDTO {
+public class Option {
 
     private Long id;
     private String optionText;

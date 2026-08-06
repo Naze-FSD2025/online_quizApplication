@@ -14,7 +14,7 @@ public class ResultService {
         this.quizAttemptRepository = quizAttemptRepository;
     }
 
-    public List<QuizAttempt> getResultsByUser(Integer userId) {
+    public List<QuizAttempt> getResultsByUser(Long userId) {
         return quizAttemptRepository.findByUserId(userId);
     }
 }

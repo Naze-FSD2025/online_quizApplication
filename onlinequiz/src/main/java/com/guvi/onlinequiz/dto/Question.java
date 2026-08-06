@@ -4,9 +4,10 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-public class QuestionDTO {
+public class Question {
 
     private Long id;
     private String questionText;
-    private List<OptionDTO> options;
+    private List<Option> options;
 }
+

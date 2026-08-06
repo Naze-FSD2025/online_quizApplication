@@ -13,7 +13,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
 
     private String username;
 
@@ -23,5 +23,8 @@ public class User {
     @JsonIgnore
     private String password;
 
+    @Column(name = "role")
     private String role;
+
+
 }

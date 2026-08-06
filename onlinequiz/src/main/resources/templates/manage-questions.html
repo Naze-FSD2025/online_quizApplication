@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <title>Manage Questions</title>
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+
+</head>
+
+<body>
+
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2>Manage Questions</h2>
+
+            <h5 class="text-muted"
+                th:text="${quiz.title}">
+            </h5>
+
+        </div>
+
+        <a
+                th:href="@{/admin/add-question}"
+                class="btn btn-success">
+
+            Add Question
+
+        </a>
+
+    </div>
+
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+
+        <tr>
+
+            <th>ID</th>
+            <th>Question</th>
+            <th>Actions</th>
+
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        <tr th:each="question : ${questions}">
+
+            <td th:text="${question.id}"></td>
+
+            <td th:text="${question.questionText}">
+            </td>
+
+            <td>
+
+                <a
+                        th:href="@{'/admin/edit-question/' + ${question.id}}"
+                        class="btn btn-warning btn-sm">
+
+                    Edit
+
+                </a>
+
+
+                <a
+                        th:href="@{'/admin/manage-options?questionId=' + ${question.id}}"
+                        class="btn btn-info btn-sm">
+
+                    Options
+
+                </a>
+
+                <form
+                        th:action="@{'/admin/delete-question/' + ${question.id}}"
+                        method="post"
+                        style="display:inline;">
+
+                    <button
+                            type="submit"
+                            class="btn btn-danger btn-sm"
+                            onclick="return confirm('Delete this question?');">
+
+                        Delete
+
+                    </button>
+
+                </form>
+
+            </td>
+
+        </tr>
+
+        </tbody>
+
+    </table>
+
+    <div
+            th:if="${#lists.isEmpty(questions)}"
+            class="alert alert-info">
+
+        No questions found for this quiz.
+
+    </div>
+
+</div>
+
+</body>
+</html>

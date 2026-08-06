@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Take Quiz</title>
+</head>
+<body>
+
+<h2 id="quizTitle">Loading Quiz...</h2>
+
+<p id="quizDescription"></p>
+
+<p>
+    Duration:
+    <span id="quizDuration"></span> minutes
+</p>
+
+<hr>
+
+<form id="quizForm">
+
+    <div id="questionsContainer"></div>
+
+    <br>
+
+    <button type="button" onclick="submitQuiz()">
+        Submit Quiz
+    </button>
+
+</form>
+
+<script>
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        alert("Please login first");
+        window.location = "/login";
+    }
+
+    const quizId =
+        window.location.pathname.split("/").pop();
+
+    fetch(`/api/quizzes/${quizId}`, {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    })
+    .then(response => response.json())
+    .then(quiz => {
+
+        document.getElementById("quizTitle").innerText =
+            quiz.title;
+
+        document.getElementById("quizDescription").innerText =
+            quiz.description;
+
+        document.getElementById("quizDuration").innerText =
+            quiz.duration;
+
+        let html = "";
+
+        quiz.questions.forEach((question,index) => {
+
+            html += `
+                <div style="
+                    border:1px solid #ccc;
+                    padding:15px;
+                    margin:10px;
+                ">
+
+                    <h3>
+                        Q${index + 1}.
+                        ${question.questionText}
+                    </h3>
+            `;
+
+            if(question.options.length === 0){
+
+                html += `
+                    <p>No options available.</p>
+                `;
+            }
+
+            question.options.forEach(option => {
+
+                html += `
+                    <label>
+                        <input
+                            type="radio"
+                            name="question_${question.id}"
+                            value="${option.id}">
+                        ${option.optionText}
+                    </label>
+
+                    <br>
+                `;
+            });
+
+            html += `</div>`;
+        });
+
+        document.getElementById(
+            "questionsContainer"
+        ).innerHTML = html;
+    });
+
+    function submitQuiz() {
+
+    const answers = [];
+
+    document
+        .querySelectorAll('input[type="radio"]:checked')
+        .forEach(input => {
+
+            answers.push({
+                questionId: parseInt(
+                    input.name.replace("question_", "")
+                ),
+                selectedOptionId: parseInt(
+                    input.value
+                )
+            });
+        });
+
+    const payload = {
+
+        quizId: parseInt(quizId),
+        answers: answers
+    };
+
+     fetch("/api/quizzes/submit", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(response => response.json())
+    .then(result => {
+
+        alert(
+            `Quiz Submitted!\n\nScore: ${result.score}/${result.totalQuestions}`
+        );
+
+        window.location = "/results";
+    })
+    .catch(error => {
+        console.error(error);
+        alert("Submission failed");
+    });
+}
+
+</script>
+
+</body>
+</html>

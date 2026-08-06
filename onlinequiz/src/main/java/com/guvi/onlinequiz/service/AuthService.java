@@ -13,17 +13,17 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
-
+    private final EmailService emailService;
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
+            EmailService emailService)
+             {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
-        this.jwtService = jwtService;
+        this.emailService = emailService;
     }
 
     public User register(RegisterRequest request) {
@@ -40,9 +40,16 @@ public class AuthService {
                 passwordEncoder.encode(request.getPassword()));
         user.setRole("USER");
 
-        return userRepository.save(user);
+        User savedUser =
+                userRepository.save(user);
+
+        emailService.sendRegistrationEmail(
+                savedUser.getEmail(),
+                savedUser.getUsername());
+
+        return savedUser;
     }
-    public LoginResponse login(LoginRequest request) {
+    public User login(LoginRequest request) {
 
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() ->
@@ -55,10 +62,9 @@ public class AuthService {
             throw new RuntimeException("Invalid password");
         }
 
-        String token =
-                jwtService.generateToken(user.getEmail());
-
-        return new LoginResponse(token);
+        return user;
     }
+
+
 
 }

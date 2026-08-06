@@ -1,11 +1,11 @@
 package com.guvi.onlinequiz.controller;
 
-import com.guvi.onlinequiz.entity.QuizAttempt;
-import com.guvi.onlinequiz.service.ResultService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.guvi.onlinequiz.entity.Result;
+import com.guvi.onlinequiz.repository.ResultRepository;
+import com.guvi.onlinequiz.security.CustomUserDetails;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -13,16 +13,25 @@ import java.util.List;
 @RequestMapping("/api/results")
 public class ResultController {
 
-    private final ResultService resultService;
+    private final ResultRepository resultRepository;
 
-    public ResultController(ResultService resultService) {
-        this.resultService = resultService;
+    public ResultController(ResultRepository resultRepository) {
+        this.resultRepository = resultRepository;
     }
 
-    @GetMapping("/user/{userId}")
-    public List<QuizAttempt> getResultsByUser(
-            @PathVariable Integer userId) {
+    @GetMapping("/my-results")
+    public List<Result> getMyResults(
+            @AuthenticationPrincipal CustomUserDetails user) {
 
-        return resultService.getResultsByUser(userId);
+        return resultRepository.findByUserId(
+                user.getUserId()
+        );
+    }
+
+    @GetMapping("/leaderboard")
+    public List<Result> getLeaderboard() {
+
+        return resultRepository
+                .findAllByOrderByScoreDesc();
     }
 }

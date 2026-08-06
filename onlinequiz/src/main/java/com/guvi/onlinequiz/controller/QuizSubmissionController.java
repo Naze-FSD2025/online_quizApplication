@@ -1,26 +1,38 @@
 package com.guvi.onlinequiz.controller;
 
 import com.guvi.onlinequiz.dto.*;
+import com.guvi.onlinequiz.security.CustomUserDetails;
 import com.guvi.onlinequiz.service.QuizSubmissionService;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/quizzes")
 public class QuizSubmissionController {
 
-    private final QuizSubmissionService service;
+    private final QuizSubmissionService quizSubmissionService;
 
     public QuizSubmissionController(
-            QuizSubmissionService service) {
+            QuizSubmissionService quizSubmissionService) {
 
-        this.service = service;
+        this.quizSubmissionService = quizSubmissionService;
     }
 
     @PostMapping("/submit")
     public QuizSubmissionResponse submitQuiz(
-            @RequestBody QuizSubmissionRequest request) {
 
-        return service.submitQuiz(request);
+            @AuthenticationPrincipal
+            CustomUserDetails user,
+
+            @RequestBody
+            QuizSubmissionRequest request) {
+
+        System.out.println("USER = " + user);
+
+        return quizSubmissionService.submitQuiz(
+                user.getUserId(),
+                request
+        );
     }
 }

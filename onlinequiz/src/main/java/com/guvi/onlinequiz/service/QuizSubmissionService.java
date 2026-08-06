@@ -1,79 +1,58 @@
 package com.guvi.onlinequiz.service;
 
-import com.guvi.onlinequiz.dto.QuizSubmissionRequest;
-import com.guvi.onlinequiz.dto.QuizSubmissionResponse;
-import com.guvi.onlinequiz.entity.*;
-import com.guvi.onlinequiz.repository.*;
+import com.guvi.onlinequiz.dto.*;
+import com.guvi.onlinequiz.entity.Option;
+import com.guvi.onlinequiz.entity.Result;
+import com.guvi.onlinequiz.repository.OptionRepository;
+import com.guvi.onlinequiz.repository.ResultRepository;
 
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
 
 @Service
 public class QuizSubmissionService {
 
-    private final QuestionRepository questionRepository;
-    private final UserRepository userRepository;
-    private final QuizRepository quizRepository;
-    private final QuizAttemptRepository quizAttemptRepository;
+    private final OptionRepository optionRepository;
+    private final ResultRepository resultRepository;
 
     public QuizSubmissionService(
-            QuestionRepository questionRepository,
-            UserRepository userRepository,
-            QuizRepository quizRepository,
-            QuizAttemptRepository quizAttemptRepository) {
+            OptionRepository optionRepository,
+            ResultRepository resultRepository) {
 
-        this.questionRepository = questionRepository;
-        this.userRepository = userRepository;
-        this.quizRepository = quizRepository;
-        this.quizAttemptRepository = quizAttemptRepository;
+        this.optionRepository = optionRepository;
+        this.resultRepository = resultRepository;
     }
 
     public QuizSubmissionResponse submitQuiz(
+            Long userId,
             QuizSubmissionRequest request) {
-
-        List<Question> questions =
-                questionRepository.findByQuizId(request.getQuizId());
 
         int score = 0;
 
-        for (Question question : questions) {
+        for (AnswerRequest answer : request.getAnswers()) {
 
-            Map<Long, String> answers = request.getAnswers();
+            Option selectedOption =
+                    optionRepository.findById(
+                                    answer.getSelectedOptionId())
+                            .orElseThrow();
 
-            String selectedAnswer =
-                    answers.get(question.getId());
-
-            if (selectedAnswer != null &&
-                    selectedAnswer.equalsIgnoreCase(
-                            question.getCorrectOption())) {
-
+            if (Boolean.TRUE.equals(selectedOption.getIsCorrect())) {
                 score++;
             }
         }
 
-        User user =
-                userRepository.findById(request.getUserId())
-                        .orElseThrow();
+        Result result = new Result();
 
-        Quiz quiz =
-                quizRepository.findById(request.getQuizId())
-                        .orElseThrow();
+        result.setUserId(userId);
+        result.setQuizId(request.getQuizId());
+        result.setScore(score);
+        result.setTotalQuestions(
+                request.getAnswers().size());
 
-        QuizAttempt attempt = new QuizAttempt();
-
-        attempt.setUser(user);
-        attempt.setQuiz(quiz);
-        attempt.setScore(score);
-        attempt.setSubmittedAt(LocalDateTime.now());
-
-        quizAttemptRepository.save(attempt);
+        resultRepository.save(result);
 
         return new QuizSubmissionResponse(
                 score,
-                questions.size()
+                request.getAnswers().size()
         );
     }
 }

@@ -10,5 +10,5 @@ public class QuizDetailsDTO {
     private String title;
     private String description;
     private Integer duration;
-    private List<QuestionDTO> questions;
+    private List<Question> questions;
 }

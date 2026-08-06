@@ -1,6 +1,8 @@
 package com.guvi.onlinequiz.service;
 
 import com.guvi.onlinequiz.dto.*;
+import com.guvi.onlinequiz.dto.Option;
+import com.guvi.onlinequiz.dto.Question;
 import com.guvi.onlinequiz.entity.*;
 import com.guvi.onlinequiz.repository.*;
 
@@ -40,25 +42,25 @@ public class QuizDetailsService {
         dto.setDescription(quiz.getDescription());
         dto.setDuration(quiz.getDuration());
 
-        List<QuestionDTO> questionDTOs =
+        List<Question> questionDTOs =
                 questionRepository.findByQuizId(quizId)
                         .stream()
                         .map(question -> {
 
-                            QuestionDTO qdto =
-                                    new QuestionDTO();
+                            Question qdto =
+                                    new Question();
 
                             qdto.setId(question.getId());
                             qdto.setQuestionText(
                                     question.getQuestionText());
 
-                            List<OptionDTO> optionDTOs =
+                            List<Option> optionDTOs =
                                     optionRepository
                                             .findByQuestionId(
                                                     question.getId())
                                             .stream()
                                             .map(option ->
-                                                    new OptionDTO(
+                                                    new Option(
                                                             option.getId(),
                                                             option.getOptionText()
                                                     ))
